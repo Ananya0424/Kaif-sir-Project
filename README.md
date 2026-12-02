@@ -107,11 +107,9 @@ npm run dev
 ```
 Vite runs on `http://localhost:5173` and proxies `/api/*` to `http://127.0.0.1:8000`.
 
-### 4. Demo Parent Account (Development Seed Only)
-- **Email**: `parent@zakakbuddy.local`
-- **Password**: `ParentPass@2026`
-- **Quick PIN**: `2468`
-> **Important:** Register your own parent account or change the demo password before exposing the server outside your home network.
+### 4. Parent Account Setup
+- Register your parent account directly from **Parent Command Centre -> Create Account** (`POST /api/auth/register`), OR for local development only, set `SEED_DEMO_DATA=true` along with your own `DEMO_PARENT_EMAIL`, `DEMO_PARENT_PASSWORD`, and `DEMO_PARENT_PIN` in `.env`.
+> **Important:** Never commit `.env` or use weak default passwords when deploying outside your home network.
 
 ---
 

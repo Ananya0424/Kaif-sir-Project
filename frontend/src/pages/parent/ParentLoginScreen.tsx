@@ -9,10 +9,10 @@ interface ParentLoginScreenProps {
 
 export const ParentLoginScreen: React.FC<ParentLoginScreenProps> = ({ onSuccess, onBack }) => {
   const [mode, setMode] = useState<"login" | "register">("login");
-  const [email, setEmail] = useState("parent@zakakbuddy.local");
-  const [password, setPassword] = useState("ParentPass@2026");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
-  const [pin, setPin] = useState("2468");
+  const [pin, setPin] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -164,10 +164,12 @@ export const ParentLoginScreen: React.FC<ParentLoginScreenProps> = ({ onSuccess,
           {mode === "login" && (
             <div className="p-3.5 rounded-2xl bg-sky-50 border border-sky-200 text-sky-900 text-xs font-semibold space-y-1">
               <div className="font-extrabold flex items-center gap-1.5">
-                <ShieldCheck className="w-4 h-4 text-sky-600" /> Local Development Demo Account
+                <ShieldCheck className="w-4 h-4 text-sky-600" /> First-Time Setup
               </div>
-              <div>Email: <code>parent@zakakbuddy.local</code></div>
-              <div>Password: <code>ParentPass@2026</code> (change before production!)</div>
+              <div>
+                Sign in with the parent account configured in your local <code>.env</code>, or switch to{" "}
+                <strong>Create Account</strong> to register a new parent login.
+              </div>
             </div>
           )}
         </div>
