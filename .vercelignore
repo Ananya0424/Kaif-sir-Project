@@ -1,0 +1,11 @@
+.tools/
+.venv/
+backend/.venv/
+backend/.pytest_cache/
+backend/zak_ak_buddy.db
+frontend/node_modules/
+__pycache__/
+*.pyc
+.env
+.env.*
+!.env.example

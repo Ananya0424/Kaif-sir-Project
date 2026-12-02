@@ -64,9 +64,15 @@ def create_app() -> FastAPI:
         return {
             "status": "ok",
             "app": cfg.APP_NAME,
+            "hosting_mode": "vercel_serverless" if cfg.is_vercel else "local",
             "ai_mode": cfg.active_ai_mode,
             "openai_configured": cfg.has_openai_key,
-            "database_driver": "postgresql" if "postgres" in cfg.DATABASE_URL else "sqlite",
+            "database_driver": "postgresql" if "postgres" in cfg.resolved_database_url else "sqlite",
+            "ephemeral_db_warning": (
+                "Using temporary /tmp SQLite on Vercel. Attach PostgreSQL (Supabase/Neon) via DATABASE_URL for persistent learning history."
+                if cfg.is_ephemeral_sqlite
+                else None
+            ),
             "store_raw_audio": cfg.STORE_RAW_AUDIO,
         }
 
@@ -78,9 +84,9 @@ def create_app() -> FastAPI:
     app.include_router(parent.router)
     app.include_router(settings_api.router)
 
-    # Serve compiled React PWA build if present (ideal for Samsung Galaxy Tab A9 single-origin LAN/HTTPS)
+    # Serve compiled React PWA build directly when running locally (Vercel Edge serves frontend/dist natively)
     frontend_dist = Path(__file__).resolve().parents[2] / "frontend" / "dist"
-    if frontend_dist.exists():
+    if frontend_dist.exists() and not cfg.is_vercel:
         assets_dir = frontend_dist / "assets"
         if assets_dir.exists():
             app.mount("/assets", StaticFiles(directory=str(assets_dir)), name="assets")

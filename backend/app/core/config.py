@@ -58,8 +58,42 @@ class Settings(BaseSettings):
     DEMO_PARENT_PIN: str = "2468"
 
     @property
+    def is_vercel(self) -> bool:
+        return os.getenv("VERCEL") == "1" or bool(os.getenv("VERCEL_ENV"))
+
+    @property
+    def resolved_database_url(self) -> str:
+        # Support Vercel Postgres / Neon / Supabase POSTGRES_URL automatically
+        raw_url = (self.DATABASE_URL or "").strip()
+        env_pg = (os.getenv("POSTGRES_URL") or os.getenv("POSTGRES_PRISMA_URL") or "").strip()
+        if raw_url == "sqlite:///./zak_ak_buddy.db" and env_pg:
+            raw_url = env_pg
+
+        if raw_url.startswith("postgres://"):
+            return "postgresql+psycopg2://" + raw_url[len("postgres://") :]
+        if raw_url.startswith("postgresql://"):
+            return "postgresql+psycopg2://" + raw_url[len("postgresql://") :]
+
+        # Vercel Lambda filesystem (/var/task) is read-only; use writable /tmp for demo fallback
+        if self.is_vercel and raw_url == "sqlite:///./zak_ak_buddy.db":
+            return "sqlite:////tmp/zak_ak_buddy.db"
+
+        return raw_url
+
+    @property
+    def is_ephemeral_sqlite(self) -> bool:
+        return self.is_vercel and self.resolved_database_url.startswith("sqlite")
+
+    @property
     def cors_origin_list(self) -> List[str]:
-        return [o.strip() for o in self.CORS_ORIGINS.split(",") if o.strip()]
+        origins = [o.strip() for o in self.CORS_ORIGINS.split(",") if o.strip()]
+        vercel_url = (os.getenv("VERCEL_URL") or "").strip()
+        if vercel_url:
+            origins.append(f"https://{vercel_url}")
+        vercel_prod = (os.getenv("VERCEL_PROJECT_PRODUCTION_URL") or "").strip()
+        if vercel_prod:
+            origins.append(f"https://{vercel_prod}")
+        return list(dict.fromkeys(origins))
 
     @property
     def has_openai_key(self) -> bool:
