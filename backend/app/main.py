@@ -84,9 +84,9 @@ def create_app() -> FastAPI:
     app.include_router(parent.router)
     app.include_router(settings_api.router)
 
-    # Serve compiled React PWA build directly when running locally (Vercel Edge serves frontend/dist natively)
-    frontend_dist = Path(__file__).resolve().parents[2] / "frontend" / "dist"
-    if frontend_dist.exists() and not cfg.is_vercel:
+    # Serve compiled React PWA build directly (locally and when Vercel FastAPI preset routes to api/index.py)
+    frontend_dist = (Path(__file__).resolve().parents[2] / "frontend" / "dist").resolve()
+    if frontend_dist.exists():
         assets_dir = frontend_dist / "assets"
         if assets_dir.exists():
             app.mount("/assets", StaticFiles(directory=str(assets_dir)), name="assets")
@@ -95,9 +95,10 @@ def create_app() -> FastAPI:
         def serve_spa(full_path: str):
             if full_path.startswith("api/"):
                 return JSONResponse(status_code=404, content={"detail": "API endpoint not found."})
-            candidate = frontend_dist / full_path
-            if full_path and candidate.exists() and candidate.is_file():
-                return FileResponse(str(candidate))
+            if full_path:
+                candidate = (frontend_dist / full_path).resolve()
+                if candidate.is_relative_to(frontend_dist) and candidate.exists() and candidate.is_file():
+                    return FileResponse(str(candidate))
             return FileResponse(str(frontend_dist / "index.html"))
 
     return app
