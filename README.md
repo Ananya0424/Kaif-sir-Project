@@ -6,6 +6,14 @@ A production-oriented, child-safe, multilingual AI learning, voicebot, and intel
 
 ---
 
+## Live Deployment
+
+- **Live App (PWA):** https://kaif-sir-project.vercel.app
+- **API Health Check:** https://kaif-sir-project.vercel.app/api/health
+- **Interactive API Docs (Swagger):** https://kaif-sir-project.vercel.app/docs
+
+---
+
 ## Key Capabilities
 
 - **Two Independent Child Experiences**:
